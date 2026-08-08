@@ -2,11 +2,14 @@
 <html lang="az">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d0d11" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>SyncWatch - Birlikdə İzlə</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>" />
   <style>
-    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     :root {
       --bg: #0d0d11;
       --surface: #16161f;
@@ -20,185 +23,709 @@
       --success: #00e676;
       --warning: #ffab40;
       --border: #2a2a40;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
     }
-    html, body { height: 100%; background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; overflow-x: hidden; }
+
+    html {
+      height: 100%;
+      height: -webkit-fill-available;
+      background: var(--bg);
+      overflow-x: hidden;
+    }
+
+    body {
+      min-height: 100%;
+      min-height: -webkit-fill-available;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeSpeed;
+    }
 
     /* ========== LANDING ========== */
     #landing {
-      min-height: 100vh; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; padding: 20px;
+      min-height: 100vh;
+      min-height: -webkit-fill-available;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(16px, 4vw, 40px) clamp(12px, 4vw, 20px);
       background: radial-gradient(ellipse at 50% 0%, #1a0a2e88 0%, transparent 70%), var(--bg);
     }
-    .logo-wrap { text-align: center; margin-bottom: 44px; }
-    .logo-emoji { font-size: 72px; display: block; margin-bottom: 12px; filter: drop-shadow(0 0 24px #7c4dff66); }
-    .logo-title { font-size: clamp(30px,7vw,52px); font-weight: 900; background: linear-gradient(135deg,#a878ff,#00e5ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; letter-spacing: -1px; }
-    .logo-sub { color: var(--text2); font-size: 15px; margin-top: 6px; }
 
-    .cards { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; width: 100%; max-width: 740px; }
-    .card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 20px; padding: 32px 28px; flex: 1; min-width: 290px; max-width: 350px;
-      transition: transform .25s, border-color .25s, box-shadow .25s;
+    .logo-wrap { text-align: center; margin-bottom: clamp(28px, 5vw, 44px); }
+    .logo-emoji {
+      font-size: clamp(52px, 12vw, 72px);
+      display: block;
+      margin-bottom: 12px;
+      filter: drop-shadow(0 0 24px #7c4dff66);
+      will-change: filter;
     }
-    .card:hover { transform: translateY(-5px); border-color: var(--accent)66; box-shadow: 0 12px 40px #7c4dff18; }
-    .card-icon { font-size: 38px; display: block; margin-bottom: 16px; }
-    .card h2 { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
-    .card p { color: var(--text2); font-size: 14px; line-height: 1.65; margin-bottom: 22px; }
+    .logo-title {
+      font-size: clamp(28px, 8vw, 52px);
+      font-weight: 900;
+      background: linear-gradient(135deg, #a878ff, #00e5ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: -1px;
+    }
+    .logo-sub { color: var(--text2); font-size: clamp(13px, 3vw, 15px); margin-top: 6px; }
+
+    .cards {
+      display: flex;
+      gap: clamp(14px, 3vw, 20px);
+      flex-wrap: wrap;
+      justify-content: center;
+      width: 100%;
+      max-width: 740px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: clamp(22px, 4vw, 32px) clamp(18px, 3vw, 28px);
+      flex: 1;
+      min-width: min(290px, 100%);
+      max-width: 350px;
+      transition: transform .25s, border-color .25s, box-shadow .25s;
+      contain: layout style;
+    }
+
+    @media (hover: hover) {
+      .card:hover { transform: translateY(-5px); border-color: var(--accent)66; box-shadow: 0 12px 40px #7c4dff18; }
+    }
+
+    .card-icon { font-size: clamp(30px, 6vw, 38px); display: block; margin-bottom: 16px; }
+    .card h2 { font-size: clamp(17px, 3vw, 20px); font-weight: 700; margin-bottom: 8px; }
+    .card p { color: var(--text2); font-size: clamp(13px, 2.5vw, 14px); line-height: 1.65; margin-bottom: 22px; }
 
     .input-group { margin-bottom: 14px; }
-    .input-group label { display: block; font-size: 12px; font-weight: 600; color: var(--text2); margin-bottom: 7px; text-transform: uppercase; letter-spacing: .5px; }
+    .input-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text2);
+      margin-bottom: 7px;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+    }
     .input-group input {
-      width: 100%; background: var(--surface2); border: 1.5px solid var(--border);
-      border-radius: 11px; padding: 12px 15px; color: var(--text); font-size: 15px;
-      outline: none; transition: border-color .2s, box-shadow .2s;
+      width: 100%;
+      background: var(--surface2);
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      padding: 13px 15px;
+      color: var(--text);
+      font-size: 16px; /* 16px prevents iOS zoom */
+      outline: none;
+      transition: border-color .2s, box-shadow .2s;
+      -webkit-appearance: none;
+      appearance: none;
     }
     .input-group input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px #7c4dff18; }
     .input-group input::placeholder { color: var(--text2); opacity: .7; }
 
     .btn {
-      width: 100%; padding: 14px; border: none; border-radius: 11px;
-      font-size: 15px; font-weight: 700; cursor: pointer; transition: all .2s; letter-spacing: .2px;
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 11px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform .15s, box-shadow .15s, opacity .15s;
+      letter-spacing: .2px;
+      -webkit-appearance: none;
+      appearance: none;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
     }
-    .btn-primary { background: linear-gradient(135deg,#7c4dff,#5532e0); color: #fff; box-shadow: 0 4px 20px #7c4dff30; }
-    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 28px #7c4dff44; }
-    .btn-secondary { background: linear-gradient(135deg,#0a2a3e,#0d1a2e); color: var(--accent2); border: 1.5px solid #00e5ff33; }
-    .btn-secondary:hover { transform: translateY(-2px); border-color: var(--accent2)77; }
-    .btn:active { transform: translateY(0) scale(.98) !important; }
+    .btn-primary { background: linear-gradient(135deg, #7c4dff, #5532e0); color: #fff; box-shadow: 0 4px 20px #7c4dff30; }
+    @media (hover: hover) {
+      .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 28px #7c4dff44; }
+      .btn-secondary:hover { transform: translateY(-2px); border-color: var(--accent2)77; }
+    }
+    .btn-secondary { background: linear-gradient(135deg, #0a2a3e, #0d1a2e); color: var(--accent2); border: 1.5px solid #00e5ff33; }
+    .btn:active { transform: translateY(0) scale(.97) !important; opacity: .85; }
     .btn:disabled { opacity: .5; cursor: not-allowed; transform: none !important; }
-    .err-msg { color: var(--danger); font-size: 13px; margin-top: 9px; display: none; padding: 9px 13px; background: #ff335512; border-radius: 9px; border: 1px solid #ff335530; }
+
+    .err-msg {
+      color: var(--danger);
+      font-size: 13px;
+      margin-top: 9px;
+      display: none;
+      padding: 9px 13px;
+      background: #ff335512;
+      border-radius: 9px;
+      border: 1px solid #ff335530;
+    }
     .err-msg.show { display: block; }
 
     /* ========== ROOM PAGE ========== */
-    #room-page { display: none; height: 100vh; flex-direction: column; overflow: hidden; }
+    #room-page {
+      display: none;
+      height: 100vh;
+      height: 100dvh;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
 
     /* Header */
     .room-header {
-      background: var(--surface); border-bottom: 1px solid var(--border);
-      padding: 9px 16px; display: flex; align-items: center; gap: 10px;
-      flex-shrink: 0; z-index: 20; min-height: 52px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 12px;
+      padding-top: calc(8px + var(--safe-top));
+      padding-left: calc(12px + var(--safe-left));
+      padding-right: calc(12px + var(--safe-right));
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      z-index: 20;
+      min-height: 50px;
     }
-    .room-logo { font-size: 22px; }
-    .room-id-badge { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 4px 10px; font-size: 13px; font-weight: 800; color: var(--accent2); letter-spacing: 2px; cursor: pointer; transition: border-color .2s; }
+
+    .room-logo { font-size: 20px; flex-shrink: 0; }
+    .room-id-badge {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--accent2);
+      letter-spacing: 2px;
+      cursor: pointer;
+      transition: border-color .2s;
+      white-space: nowrap;
+      touch-action: manipulation;
+    }
     .room-id-badge:hover { border-color: var(--accent2); }
-    .h-status { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text2); }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); flex-shrink: 0; }
+
+    .h-status { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text2); }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--success); flex-shrink: 0; }
     .dot.off { background: var(--danger); }
     .dot.pulse { animation: dotPulse 2s infinite; }
-    @keyframes dotPulse { 0%,100%{opacity:1}50%{opacity:.3} }
-    .h-spacer { flex: 1; }
-    .h-users { background: var(--surface2); border-radius: 20px; padding: 4px 11px; font-size: 13px; color: var(--text2); }
-    .h-leave { background: #ff335515; border: 1px solid #ff335535; color: var(--danger); border-radius: 8px; padding: 6px 13px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all .2s; }
+    @keyframes dotPulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+    .h-spacer { flex: 1; min-width: 0; }
+    .h-users { background: var(--surface2); border-radius: 20px; padding: 4px 10px; font-size: 12px; color: var(--text2); white-space: nowrap; flex-shrink: 0; }
+    .h-leave {
+      background: #ff335515;
+      border: 1px solid #ff335535;
+      color: var(--danger);
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .2s;
+      white-space: nowrap;
+      flex-shrink: 0;
+      touch-action: manipulation;
+    }
     .h-leave:hover { background: #ff335530; }
 
-    /* Body */
-    .room-body { display: flex; flex: 1; overflow: hidden; min-height: 0; }
+    /* Chat toggle floating btn - shown when chat is hidden */
+    .chat-show-btn {
+      position: fixed;
+      bottom: calc(20px + var(--safe-bottom));
+      right: calc(16px + var(--safe-right));
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 50px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      z-index: 100;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 20px #7c4dff44;
+      transition: transform .2s, box-shadow .2s;
+      touch-action: manipulation;
+      white-space: nowrap;
+    }
+    .chat-show-btn.visible { display: flex; }
+    .chat-show-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 28px #7c4dff66; }
+    .chat-show-btn:active { transform: scale(.95); }
 
-    /* Video */
-    .video-area { flex: 1; display: flex; flex-direction: column; background: #000; min-width: 0; position: relative; }
-    .video-container { position: relative; flex: 1; background: #000; overflow: hidden; }
-    #vframe { width: 100%; height: 100%; border: none; display: none; }
-    #vhtml5 { width: 100%; height: 100%; display: none; background: #000; outline: none; }
-    .v-placeholder { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--text2); gap: 14px; pointer-events: none; }
-    .v-placeholder .ph-icon { font-size: 72px; opacity: .2; }
-    .v-placeholder p { font-size: 16px; opacity: .6; text-align: center; padding: 0 20px; }
+    /* Body */
+    .room-body {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+      min-height: 0;
+      position: relative;
+    }
+
+    /* Video Area */
+    .video-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: #000;
+      min-width: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .video-container {
+      position: relative;
+      flex: 1;
+      background: #000;
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    #vframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: none;
+      position: absolute;
+      inset: 0;
+    }
+
+    #vhtml5 {
+      width: 100%;
+      height: 100%;
+      display: none;
+      background: #000;
+      outline: none;
+      position: absolute;
+      inset: 0;
+      object-fit: contain;
+    }
+
+    .v-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--text2);
+      gap: 14px;
+      pointer-events: none;
+    }
+    .v-placeholder .ph-icon { font-size: clamp(48px, 10vw, 72px); opacity: .2; }
+    .v-placeholder p { font-size: clamp(13px, 3vw, 16px); opacity: .6; text-align: center; padding: 0 20px; }
 
     /* Sync overlay */
-    .sync-overlay { position: absolute; inset: 0; background: #00000095; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 16px; z-index: 10; backdrop-filter: blur(6px); }
+    .sync-overlay {
+      position: absolute;
+      inset: 0;
+      background: #00000095;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      z-index: 10;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
     .sync-overlay.show { display: flex; }
-    .sync-spinner { width: 52px; height: 52px; border: 4px solid #ffffff20; border-top-color: var(--accent); border-radius: 50%; animation: spin 1s linear infinite; }
+    .sync-spinner {
+      width: 48px;
+      height: 48px;
+      border: 4px solid #ffffff20;
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      will-change: transform;
+    }
     @keyframes spin { to { transform: rotate(360deg); } }
-    .sync-msg { color: #fff; font-size: 16px; }
+    .sync-msg { color: #fff; font-size: 15px; }
 
     /* Admin Panel */
-    .admin-panel { background: var(--surface); border-top: 1px solid var(--border); padding: 11px 16px; flex-shrink: 0; display: none; }
+    .admin-panel {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 10px 12px;
+      padding-bottom: calc(10px + var(--safe-bottom));
+      flex-shrink: 0;
+      display: none;
+    }
     .admin-panel.show { display: block; }
-    .admin-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    .admin-row + .admin-row { margin-top: 8px; }
+
+    .admin-row {
+      display: flex;
+      gap: 7px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .admin-row + .admin-row { margin-top: 7px; }
+
     .a-label { font-size: 12px; color: var(--text2); font-weight: 600; white-space: nowrap; }
+
     .url-inp {
-      flex: 1; min-width: 180px; background: var(--surface2); border: 1.5px solid var(--border);
-      border-radius: 9px; padding: 9px 13px; color: var(--text); font-size: 14px;
-      outline: none; transition: border-color .2s;
+      flex: 1;
+      min-width: min(160px, 100%);
+      background: var(--surface2);
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      transition: border-color .2s;
+      -webkit-appearance: none;
     }
     .url-inp:focus { border-color: var(--accent); }
     .url-inp::placeholder { color: var(--text2); opacity: .6; }
+
     .ab {
-      background: var(--surface2); border: 1.5px solid var(--border); border-radius: 9px;
-      padding: 9px 14px; color: var(--text); font-size: 13px; font-weight: 600;
-      cursor: pointer; transition: all .2s; white-space: nowrap; display: flex; align-items: center; gap: 5px;
+      background: var(--surface2);
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 12px;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .2s, border-color .2s;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      touch-action: manipulation;
     }
     .ab:hover { background: var(--surface3); border-color: var(--accent)66; }
+    .ab:active { transform: scale(.96); }
     .ab.green { background: #00e67618; border-color: #00e67644; color: var(--success); }
     .ab.green:hover { background: #00e67630; }
     .ab.red { color: var(--danger); }
     .ab.red:hover { background: #ff335518; border-color: var(--danger); }
     .ab.active { background: var(--accent)18; border-color: var(--accent); color: var(--accent); }
 
-    /* Chat */
+    /* Chat Sidebar */
     .chat-sidebar {
-      width: 310px; min-width: 260px; max-width: 340px;
-      background: var(--surface); border-left: 1px solid var(--border);
-      display: flex; flex-direction: column; flex-shrink: 0;
+      width: 300px;
+      min-width: 260px;
+      max-width: 320px;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      transition: width .25s ease, min-width .25s ease, opacity .25s ease;
+      overflow: hidden;
+      contain: layout style;
     }
-    .chat-head { padding: 13px 15px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
-    .chat-head h3 { font-size: 14px; font-weight: 700; }
-    .hide-btn { background: none; border: 1px solid var(--border); border-radius: 6px; color: var(--text2); padding: 4px 9px; font-size: 11px; cursor: pointer; transition: all .2s; }
+
+    .chat-sidebar.hidden {
+      width: 0 !important;
+      min-width: 0 !important;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .chat-head {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .chat-head h3 { font-size: 13px; font-weight: 700; white-space: nowrap; }
+
+    .hide-btn {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text2);
+      padding: 5px 10px;
+      font-size: 11px;
+      cursor: pointer;
+      transition: border-color .2s, color .2s, background .2s;
+      white-space: nowrap;
+      flex-shrink: 0;
+      touch-action: manipulation;
+    }
     .hide-btn:hover { border-color: var(--accent); color: var(--accent); }
-    .chat-off-banner { background: #ff335512; border-bottom: 1px solid #ff335530; padding: 8px 15px; font-size: 12px; color: var(--danger); text-align: center; display: none; }
+    .hide-btn:active { background: var(--accent)15; }
+
+    .chat-off-banner {
+      background: #ff335512;
+      border-bottom: 1px solid #ff335530;
+      padding: 8px 14px;
+      font-size: 12px;
+      color: var(--danger);
+      text-align: center;
+      display: none;
+      flex-shrink: 0;
+    }
     .chat-off-banner.show { display: block; }
 
-    .msgs { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 7px; scroll-behavior: smooth; }
+    .msgs {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
     .msgs::-webkit-scrollbar { width: 3px; }
     .msgs::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
     .no-msg { text-align: center; color: var(--text2); font-size: 13px; padding: 24px; opacity: .5; }
+
     .msg {
-      background: var(--surface2); border-radius: 10px; padding: 8px 11px;
-      border: 1px solid var(--border); animation: msgSlide .2s ease;
+      background: var(--surface2);
+      border-radius: 10px;
+      padding: 8px 11px;
+      border: 1px solid var(--border);
+      animation: msgSlide .2s ease;
+      will-change: opacity, transform;
     }
-    @keyframes msgSlide { from { opacity:0; transform: translateY(8px); } to { opacity:1; transform: none; } }
+    @keyframes msgSlide { from { opacity:0; transform: translateY(6px); } to { opacity:1; transform: none; } }
     .msg.admin { border-color: var(--accent)44; background: var(--accent)0a; }
     .msg-top { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
     .msg-name { font-size: 12px; font-weight: 700; color: var(--accent2); }
     .msg-name.admin { color: #c084fc; }
     .msg-badge { background: var(--accent)30; color: var(--accent); font-size: 10px; padding: 1px 5px; border-radius: 4px; font-weight: 700; }
     .msg-time { font-size: 10px; color: var(--text2); margin-left: auto; }
-    .msg-body { font-size: 14px; line-height: 1.5; word-break: break-word; color: var(--text); }
+    .msg-body { font-size: 13px; line-height: 1.5; word-break: break-word; color: var(--text); }
 
-    .chat-inp-area { padding: 11px; border-top: 1px solid var(--border); flex-shrink: 0; }
-    .chat-name { width: 100%; background: var(--surface2); border: 1.5px solid var(--border); border-radius: 8px; padding: 8px 12px; color: var(--text); font-size: 13px; outline: none; margin-bottom: 8px; transition: border-color .2s; }
+    .chat-inp-area {
+      padding: 10px;
+      padding-bottom: calc(10px + var(--safe-bottom));
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .chat-name {
+      width: 100%;
+      background: var(--surface2);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      color: var(--text);
+      font-size: 16px; /* 16px prevents iOS zoom */
+      outline: none;
+      margin-bottom: 8px;
+      transition: border-color .2s;
+      -webkit-appearance: none;
+    }
     .chat-name:focus { border-color: var(--accent); }
     .chat-name::placeholder { color: var(--text2); opacity: .6; }
+
     .chat-row { display: flex; gap: 6px; }
-    .chat-txt { flex: 1; background: var(--surface2); border: 1.5px solid var(--border); border-radius: 9px; padding: 10px 12px; color: var(--text); font-size: 14px; outline: none; resize: none; min-height: 42px; max-height: 100px; transition: border-color .2s; font-family: inherit; line-height: 1.4; }
+    .chat-txt {
+      flex: 1;
+      background: var(--surface2);
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-size: 16px; /* 16px prevents iOS zoom */
+      outline: none;
+      resize: none;
+      min-height: 42px;
+      max-height: 90px;
+      transition: border-color .2s;
+      font-family: inherit;
+      line-height: 1.4;
+      -webkit-appearance: none;
+      -webkit-overflow-scrolling: touch;
+    }
     .chat-txt:focus { border-color: var(--accent); }
     .chat-txt::placeholder { color: var(--text2); opacity: .6; }
-    .send-btn { background: var(--accent); border: none; border-radius: 9px; color: #fff; padding: 10px 15px; cursor: pointer; font-size: 17px; transition: all .2s; align-self: flex-end; flex-shrink: 0; }
+
+    .send-btn {
+      background: var(--accent);
+      border: none;
+      border-radius: 9px;
+      color: #fff;
+      padding: 10px 14px;
+      cursor: pointer;
+      font-size: 17px;
+      transition: background .15s, transform .1s;
+      align-self: flex-end;
+      flex-shrink: 0;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
     .send-btn:hover { background: #9c6dff; }
+    .send-btn:active { transform: scale(.92); }
     .send-btn:disabled { opacity: .4; cursor: not-allowed; }
 
     /* Toast */
-    #toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px); background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; padding: 12px 22px; font-size: 14px; z-index: 9999; transition: transform .3s cubic-bezier(.34,1.56,.64,1), opacity .3s; opacity: 0; white-space: nowrap; max-width: 90vw; box-shadow: 0 8px 32px #00000060; pointer-events: none; }
+    #toast {
+      position: fixed;
+      bottom: calc(20px + var(--safe-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 20px;
+      font-size: 13px;
+      z-index: 9999;
+      transition: transform .3s cubic-bezier(.34,1.56,.64,1), opacity .3s;
+      opacity: 0;
+      white-space: nowrap;
+      max-width: calc(90vw - 32px);
+      box-shadow: 0 8px 32px #00000060;
+      pointer-events: none;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
     #toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
     #toast.ok { border-color: var(--success)55; color: var(--success); }
     #toast.err { border-color: var(--danger)55; color: var(--danger); }
     #toast.inf { border-color: var(--accent2)55; color: var(--accent2); }
 
-    /* Mobile */
-    @media (max-width: 768px) {
-      .room-body { flex-direction: column; }
-      .chat-sidebar { width: 100%; max-width: 100%; min-width: unset; height: 260px; border-left: none; border-top: 1px solid var(--border); }
-      .video-area { flex: 1; min-height: 0; }
-      .video-container { height: 100%; }
-    }
-    @media (max-width: 480px) {
-      .room-header { padding: 7px 10px; gap: 7px; }
-      .h-status span { display: none; }
-      .admin-panel .admin-row { flex-wrap: wrap; }
-      .url-inp { min-width: 100%; }
+    /* Spinner inline */
+    .spin {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 2px solid transparent;
+      border-top-color: currentColor;
+      border-radius: 50%;
+      animation: spin .6s linear infinite;
+      vertical-align: middle;
     }
 
-    /* Spinner inline */
-    .spin { display: inline-block; width: 15px; height: 15px; border: 2px solid transparent; border-top-color: currentColor; border-radius: 50%; animation: spin .6s linear infinite; vertical-align: middle; }
+    /* ========== MOBILE RESPONSIVE ========== */
+
+    /* Tablet */
+    @media (max-width: 768px) {
+      .room-body {
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      .video-area {
+        flex: 0 0 auto;
+        height: 55vw;
+        min-height: 200px;
+        max-height: calc(100% - 280px);
+      }
+
+      .chat-sidebar {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        flex: 1;
+        border-left: none;
+        border-top: 1px solid var(--border);
+        height: auto;
+        min-height: 0;
+      }
+
+      .chat-sidebar.hidden {
+        height: 0 !important;
+        flex: 0 !important;
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .chat-show-btn {
+        bottom: calc(14px + var(--safe-bottom));
+        right: calc(14px + var(--safe-right));
+        padding: 9px 14px;
+        font-size: 13px;
+      }
+
+      .admin-panel .admin-row { flex-wrap: wrap; }
+      .url-inp { min-width: 100%; }
+
+      /* Bigger touch targets on mobile */
+      .ab { padding: 10px 13px; font-size: 12px; }
+      .hide-btn { padding: 7px 12px; font-size: 12px; }
+    }
+
+    /* Phone landscape - special video layout */
+    @media (max-width: 768px) and (orientation: landscape) {
+      .room-body { flex-direction: row; }
+      .video-area {
+        flex: 1;
+        height: auto;
+        max-height: none;
+      }
+      .chat-sidebar {
+        width: 260px !important;
+        max-width: 260px !important;
+        flex: 0 0 260px !important;
+        border-left: 1px solid var(--border) !important;
+        border-top: none !important;
+      }
+      .chat-sidebar.hidden {
+        width: 0 !important;
+        flex: 0 0 0 !important;
+        opacity: 0;
+        pointer-events: none;
+      }
+    }
+
+    /* Small phones */
+    @media (max-width: 480px) {
+      .room-header { padding: 7px 10px; gap: 6px; }
+      .h-status span { display: none; }
+      .room-id-badge { font-size: 11px; padding: 3px 8px; letter-spacing: 1.5px; }
+      .h-users { font-size: 11px; padding: 3px 8px; }
+      .h-leave { padding: 5px 9px; font-size: 11px; }
+      .room-logo { font-size: 18px; }
+
+      .video-area {
+        height: 52vw;
+        min-height: 180px;
+      }
+
+      .chat-head { padding: 10px 12px; }
+      .msgs { padding: 8px; gap: 6px; }
+      .chat-inp-area { padding: 8px; padding-bottom: calc(8px + var(--safe-bottom)); }
+      .msg { padding: 7px 10px; }
+      .msg-body { font-size: 13px; }
+    }
+
+    /* Very small phones */
+    @media (max-width: 360px) {
+      .cards { gap: 10px; }
+      .card { padding: 18px 14px; }
+      .video-area { height: 50vw; min-height: 170px; }
+    }
+
+    /* Large screens */
+    @media (min-width: 1200px) {
+      .chat-sidebar { width: 330px; max-width: 340px; }
+    }
+
+    /* Dark mode (already dark, but ensure proper rendering) */
+    @media (prefers-color-scheme: dark) {
+      color-scheme: dark;
+    }
+
+    /* Reduce motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -261,13 +788,10 @@
           <span class="ph-icon">🎬</span>
           <p id="ph-text">Admin video linki əlavə etməyi gözləyir...</p>
         </div>
-        <!-- Iframe for embed platforms -->
         <iframe id="vframe" src="" allowfullscreen
           allow="autoplay; fullscreen; picture-in-picture; encrypted-media; clipboard-write"></iframe>
-        <!-- HTML5 video for direct links -->
         <video id="vhtml5" controls playsinline preload="auto"></video>
 
-        <!-- Sync loading overlay (viewers only) -->
         <div class="sync-overlay" id="sync-overlay">
           <div class="sync-spinner"></div>
           <div class="sync-msg">Sinxronlaşır...</div>
@@ -289,7 +813,7 @@
       </div>
     </div>
 
-    <!-- Chat -->
+    <!-- Chat Sidebar -->
     <aside class="chat-sidebar" id="chat-sidebar">
       <div class="chat-head">
         <h3>💬 Canlı Şərhlər</h3>
@@ -310,16 +834,18 @@
   </div>
 </div>
 
+<!-- Floating "Şərhləri Göstər" button - appears when chat is hidden -->
+<button class="chat-show-btn" id="chat-show-btn" onclick="showSidebar()">
+  💬 Şərhləri Göstər
+</button>
+
 <div id="toast"></div>
 
 <script src="/socket.io/socket.io.js"></script>
 <script>
 'use strict';
 /* ================================================================
-   SyncWatch — Frontend Core
-   Key principle: viewers mirror admin's iframe src exactly.
-   Admin changes video URL → everyone gets same iframe src.
-   HTML5 video: admin play/pause/seek → sync_state → viewers apply.
+   SyncWatch — Frontend Core (Optimized)
    ================================================================ */
 
 // ─── State ────────────────────────────────────────────────────────
@@ -329,114 +855,201 @@ let amAdmin = false;
 let chatOn = true;
 let sidebarOpen = true;
 let toastTmr = null;
-
-// Store admin code for reconnect
 let _adminCode = null;
+let html5SyncTimer = null;
+let _msgCache = null;
 
-// ─── DOM ──────────────────────────────────────────────────────────
-const landing   = document.getElementById('landing');
-const roomPg    = document.getElementById('room-page');
-const msgs      = document.getElementById('msgs');
-const noMsg     = document.getElementById('no-msg');
-const vframe    = document.getElementById('vframe');
-const vhtml5    = document.getElementById('vhtml5');
-const vph       = document.getElementById('v-ph');
-const adminPnl  = document.getElementById('admin-panel');
-const hDot      = document.getElementById('h-dot');
-const hStatus   = document.getElementById('h-status');
-const syncOverlay = document.getElementById('sync-overlay');
+// ─── DOM refs (cache for performance) ─────────────────────────────
+const $ = id => document.getElementById(id);
+const landing      = $('landing');
+const roomPg       = $('room-page');
+const msgsEl       = $('msgs');
+const noMsg        = $('no-msg');
+const vframe       = $('vframe');
+const vhtml5       = $('vhtml5');
+const vph          = $('v-ph');
+const adminPnl     = $('admin-panel');
+const hDot         = $('h-dot');
+const hStatus      = $('h-status');
+const syncOverlay  = $('sync-overlay');
+const chatSidebar  = $('chat-sidebar');
+const chatShowBtn  = $('chat-show-btn');
+const inpMsg       = $('inp-msg');
+const inpName      = $('inp-name');
+const sendBtn      = $('btn-send');
+const chatBanner   = $('chat-off-banner');
+const chatToggleBtn = $('btn-chat-toggle');
+const hUsers       = $('h-users');
 
 // ─── Init ─────────────────────────────────────────────────────────
-const savedName = localStorage.getItem('sw_name') || '';
-document.getElementById('inp-name').value = savedName;
-document.getElementById('inp-name').addEventListener('input', e => {
-  localStorage.setItem('sw_name', e.target.value.trim());
-});
+inpName.value = localStorage.getItem('sw_name') || '';
+inpName.addEventListener('input', e => localStorage.setItem('sw_name', e.target.value.trim()));
 
-// Enter key for inputs
-document.getElementById('inp-admin-code').addEventListener('keydown', e => { if(e.key==='Enter') createRoom(); });
-document.getElementById('inp-room-code').addEventListener('keydown',  e => { if(e.key==='Enter') joinRoom(); });
-document.getElementById('btn-create').addEventListener('click', createRoom);
-document.getElementById('btn-join').addEventListener('click', joinRoom);
-document.getElementById('inp-room-code').addEventListener('input', e => {
+$('inp-admin-code').addEventListener('keydown', e => { if(e.key==='Enter') createRoom(); });
+$('inp-room-code').addEventListener('keydown',  e => { if(e.key==='Enter') joinRoom(); });
+$('btn-create').addEventListener('click', createRoom);
+$('btn-join').addEventListener('click', joinRoom);
+$('inp-room-code').addEventListener('input', e => {
   e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'');
 });
 
+// Prevent iOS scroll bounce on room page
+document.addEventListener('touchmove', function(e) {
+  if (roomPg.style.display === 'flex') {
+    const target = e.target.closest('.msgs, .chat-sidebar');
+    if (!target) e.preventDefault();
+  }
+}, { passive: false });
+
 // ─── Landing ──────────────────────────────────────────────────────
 async function createRoom() {
-  const code = document.getElementById('inp-admin-code').value.trim();
-  const errEl = document.getElementById('err-admin');
-  const btn = document.getElementById('btn-create');
+  const code = $('inp-admin-code').value.trim();
+  const errEl = $('err-admin');
+  const btn = $('btn-create');
   if (!code) { showErr(errEl,'Admin kodunu daxil edin'); return; }
-  btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Yaradılır...';
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin"></span> Yaradılır...';
   try {
     const r = await fetch('/api/create-room', {
-      method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({adminCode:code})
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({adminCode: code})
     });
     const d = await r.json();
     if (!r.ok) { showErr(errEl, d.error||'Xəta'); return; }
     _adminCode = code;
     openRoom(d.roomId, true);
-  } catch { showErr(errEl,'Server ilə əlaqə yoxdur'); }
-  finally { btn.disabled=false; btn.innerHTML='✨ Otaq Yarat'; }
+  } catch {
+    showErr(errEl, 'Server ilə əlaqə yoxdur');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '✨ Otaq Yarat';
+  }
 }
 
 async function joinRoom() {
-  const code = document.getElementById('inp-room-code').value.trim().toUpperCase();
-  const errEl = document.getElementById('err-viewer');
-  const btn = document.getElementById('btn-join');
+  const code = $('inp-room-code').value.trim().toUpperCase();
+  const errEl = $('err-viewer');
+  const btn = $('btn-join');
   if (!code) { showErr(errEl,'Otaq kodunu daxil edin'); return; }
-  btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Qoşulur...';
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin"></span> Qoşulur...';
   try {
     const r = await fetch(`/api/room/${code}`);
     const d = await r.json();
     if (!r.ok) { showErr(errEl, d.error||'Otaq tapılmadı'); return; }
     openRoom(code, false);
-  } catch { showErr(errEl,'Server ilə əlaqə yoxdur'); }
-  finally { btn.disabled=false; btn.innerHTML='🚀 Otağa Qoşul'; }
+  } catch {
+    showErr(errEl, 'Server ilə əlaqə yoxdur');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '🚀 Otağa Qoşul';
+  }
 }
 
 function showErr(el, msg) {
-  el.textContent = msg; el.classList.add('show');
-  setTimeout(()=>el.classList.remove('show'), 4500);
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 4500);
 }
 
 // ─── Room ─────────────────────────────────────────────────────────
 function openRoom(id, asAdmin) {
-  roomId = id; amAdmin = asAdmin;
-  document.getElementById('h-room-id').textContent = id;
+  roomId = id;
+  amAdmin = asAdmin;
+  $('h-room-id').textContent = id;
   landing.style.display = 'none';
   roomPg.style.display = 'flex';
+  sidebarOpen = true;
+  chatSidebar.classList.remove('hidden');
+  chatShowBtn.classList.remove('visible');
   if (amAdmin) adminPnl.classList.add('show');
   connectSocket();
 }
 
 function leaveRoom() {
   if (sock) { sock.disconnect(); sock = null; }
-  roomId = null; amAdmin = false; _adminCode = null;
+  roomId = null;
+  amAdmin = false;
+  _adminCode = null;
+  sidebarOpen = true;
+  chatSidebar.classList.remove('hidden');
+  chatShowBtn.classList.remove('visible');
   hideAllVideo();
-  msgs.innerHTML = ''; msgs.appendChild(noMsg); noMsg.style.display='block';
+  msgsEl.innerHTML = '';
+  msgsEl.appendChild(noMsg);
+  noMsg.style.display = 'block';
   adminPnl.classList.remove('show');
   roomPg.style.display = 'none';
   landing.style.display = 'flex';
 }
 
 function copyId() {
-  const id = document.getElementById('h-room-id').textContent;
-  navigator.clipboard.writeText(id)
-    .then(()=>toast('📋 Kopyalandı: '+id,'ok'))
-    .catch(()=>toast('Kopyalana bilmədi','err'));
+  const id = $('h-room-id').textContent;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(id)
+      .then(() => toast('📋 Kopyalandı: '+id,'ok'))
+      .catch(() => fallbackCopy(id));
+  } else {
+    fallbackCopy(id);
+  }
+}
+
+function fallbackCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.cssText = 'position:fixed;opacity:0;top:0;left:0;';
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  try { document.execCommand('copy'); toast('📋 Kopyalandı: '+text,'ok'); }
+  catch { toast('Kopyalana bilmədi','err'); }
+  document.body.removeChild(ta);
+}
+
+// ─── Sidebar Toggle ───────────────────────────────────────────────
+function toggleSidebar() {
+  if (sidebarOpen) {
+    hideSidebar();
+  } else {
+    showSidebar();
+  }
+}
+
+function hideSidebar() {
+  sidebarOpen = false;
+  chatSidebar.classList.add('hidden');
+  chatShowBtn.classList.add('visible');
+  const btn = $('btn-hide-chat');
+  if (btn) btn.textContent = 'Göstər';
+}
+
+function showSidebar() {
+  sidebarOpen = true;
+  chatSidebar.classList.remove('hidden');
+  chatShowBtn.classList.remove('visible');
+  const btn = $('btn-hide-chat');
+  if (btn) btn.textContent = 'Gizlət';
+  // Scroll to bottom after show
+  requestAnimationFrame(() => {
+    msgsEl.scrollTop = msgsEl.scrollHeight;
+  });
 }
 
 // ─── Socket ───────────────────────────────────────────────────────
 function connectSocket() {
   setStatus('connecting');
-  sock = io({ transports:['websocket','polling'], reconnection:true, reconnectionAttempts:Infinity, reconnectionDelay:800, reconnectionDelayMax:4000 });
+  sock = io({
+    transports: ['websocket', 'polling'],
+    reconnection: true,
+    reconnectionAttempts: Infinity,
+    reconnectionDelay: 800,
+    reconnectionDelayMax: 4000
+  });
 
   sock.on('connect', () => {
     setStatus('connected');
-    sock.emit('join_room', { roomId, isAdmin:amAdmin, adminCode:_adminCode||'' });
+    sock.emit('join_room', { roomId, isAdmin: amAdmin, adminCode: _adminCode||'' });
   });
 
   sock.on('disconnect', () => {
@@ -446,7 +1059,7 @@ function connectSocket() {
 
   sock.on('reconnect', () => {
     setStatus('connected');
-    sock.emit('join_room', { roomId, isAdmin:amAdmin, adminCode:_adminCode||'' });
+    sock.emit('join_room', { roomId, isAdmin: amAdmin, adminCode: _adminCode||'' });
     toast('✅ Yenidən qoşuldu!','ok');
   });
 
@@ -470,79 +1083,84 @@ function connectSocket() {
     applyPlayState(playing, currentTime);
   });
 
-  sock.on('chat_messages', msgs2 => renderMessages(msgs2));
+  sock.on('chat_messages', list => renderMessages(list));
 
   sock.on('chat_toggled', ({enabled}) => {
     chatOn = enabled;
     updateChatUI();
-    toast(enabled ? '💬 Şərh açıldı':'⛔ Şərh bağlandı','inf');
+    toast(enabled ? '💬 Şərh açıldı' : '⛔ Şərh bağlandı','inf');
   });
 
   sock.on('admin_left', () => toast('⚠️ Admin otaqdan çıxdı','err'));
 
   sock.on('user_count', ({count}) => {
-    document.getElementById('h-users').textContent = '👥 '+count;
+    hUsers.textContent = '👥 ' + count;
   });
 
   sock.on('error', ({message}) => toast(message,'err'));
 }
 
 function setStatus(s) {
-  if (s==='connected') {
-    hDot.className='dot pulse'; hStatus.textContent = amAdmin ? 'Admin 🎛️' : 'Qoşuldu';
-  } else if (s==='disconnected') {
-    hDot.className='dot off'; hStatus.textContent='Bağlantı kəsildi';
+  if (s === 'connected') {
+    hDot.className = 'dot pulse';
+    hStatus.textContent = amAdmin ? 'Admin 🎛️' : 'Qoşuldu';
+  } else if (s === 'disconnected') {
+    hDot.className = 'dot off';
+    hStatus.textContent = 'Bağlantı kəsildi';
   } else {
-    hDot.className='dot off'; hStatus.textContent='Qoşulur...';
+    hDot.className = 'dot off';
+    hStatus.textContent = 'Qoşulur...';
   }
 }
 
 // ─── Video ────────────────────────────────────────────────────────
 function hideAllVideo() {
-  vframe.style.display='none'; vframe.src='';
-  vhtml5.style.display='none'; vhtml5.src=''; vhtml5.pause?.();
-  vph.style.display='flex';
+  vframe.style.display = 'none'; vframe.src = '';
+  vhtml5.style.display = 'none'; vhtml5.src = '';
+  if (vhtml5.pause) vhtml5.pause();
+  vph.style.display = 'flex';
 }
 
 function applyVideo(url, state) {
   if (!url) { hideAllVideo(); return; }
   const embed = toEmbedUrl(url);
-  vph.style.display='none';
+  vph.style.display = 'none';
 
   if (embed === '__html5__') {
-    // Direct media file
-    vframe.style.display='none'; vframe.src='';
-    vhtml5.style.display='block';
+    vframe.style.display = 'none'; vframe.src = '';
+    vhtml5.style.display = 'block';
     if (vhtml5.src !== url) vhtml5.src = url;
-    if (!amAdmin && state) {
-      applyPlayState(state.playing, state.currentTime);
-    }
+    if (!amAdmin && state) applyPlayState(state.playing, state.currentTime);
   } else {
-    vhtml5.style.display='none'; vhtml5.src=''; vhtml5.pause?.();
-    vframe.style.display='block';
+    vhtml5.style.display = 'none'; vhtml5.src = '';
+    if (vhtml5.pause) vhtml5.pause();
+    vframe.style.display = 'block';
     if (vframe.src !== embed) vframe.src = embed;
   }
 }
 
-// For HTML5 video, apply play state from admin
 function applyPlayState(playing, currentTime) {
-  if (!vhtml5 || vhtml5.style.display==='none') return;
+  if (!vhtml5 || vhtml5.style.display === 'none') return;
   const delta = Math.abs(vhtml5.currentTime - (currentTime||0));
   if (delta > 1.5) vhtml5.currentTime = currentTime||0;
-  if (playing && vhtml5.paused) vhtml5.play().catch(()=>{});
+  if (playing && vhtml5.paused) vhtml5.play().catch(() => {});
   else if (!playing && !vhtml5.paused) vhtml5.pause();
 }
 
-// Admin: watch HTML5 video and sync to viewers
-let html5SyncTimer = null;
-vhtml5.addEventListener('play',  () => { if(amAdmin && sock) sock.emit('sync_state',{playing:true,  currentTime:vhtml5.currentTime}); });
-vhtml5.addEventListener('pause', () => { if(amAdmin && sock) sock.emit('sync_state',{playing:false, currentTime:vhtml5.currentTime}); });
-vhtml5.addEventListener('seeked', () => { if(amAdmin && sock) sock.emit('sync_state',{playing:!vhtml5.paused, currentTime:vhtml5.currentTime}); });
+vhtml5.addEventListener('play', () => {
+  if (amAdmin && sock) sock.emit('sync_state', {playing: true, currentTime: vhtml5.currentTime});
+});
+vhtml5.addEventListener('pause', () => {
+  if (amAdmin && sock) sock.emit('sync_state', {playing: false, currentTime: vhtml5.currentTime});
+});
+vhtml5.addEventListener('seeked', () => {
+  if (amAdmin && sock) sock.emit('sync_state', {playing: !vhtml5.paused, currentTime: vhtml5.currentTime});
+});
 vhtml5.addEventListener('timeupdate', () => {
   if (!amAdmin || !sock) return;
   clearTimeout(html5SyncTimer);
-  html5SyncTimer = setTimeout(()=>{
-    sock.emit('time_update',{currentTime:vhtml5.currentTime});
+  html5SyncTimer = setTimeout(() => {
+    sock.emit('time_update', {currentTime: vhtml5.currentTime});
   }, 2000);
 });
 
@@ -551,26 +1169,23 @@ function toEmbedUrl(url) {
     const u = new URL(url);
     const h = u.hostname.replace('www.','');
 
-    // YouTube
     if (h==='youtube.com'||h==='youtu.be'||h==='m.youtube.com') {
-      let vid='';
-      if (h==='youtu.be') vid=u.pathname.slice(1).split('?')[0];
-      else if (u.searchParams.get('v')) vid=u.searchParams.get('v');
-      else if (u.pathname.startsWith('/embed/')) vid=u.pathname.replace('/embed/','').split('?')[0];
-      else if (u.pathname.startsWith('/shorts/')) vid=u.pathname.replace('/shorts/','').split('?')[0];
+      let vid = '';
+      if (h==='youtu.be') vid = u.pathname.slice(1).split('?')[0];
+      else if (u.searchParams.get('v')) vid = u.searchParams.get('v');
+      else if (u.pathname.startsWith('/embed/')) vid = u.pathname.replace('/embed/','').split('?')[0];
+      else if (u.pathname.startsWith('/shorts/')) vid = u.pathname.replace('/shorts/','').split('?')[0];
       if (vid) {
         const t = u.searchParams.get('t')||u.searchParams.get('start')||'0';
         return `https://www.youtube.com/embed/${vid}?autoplay=1&rel=0&start=${t}`;
       }
     }
 
-    // Vimeo
     if (h==='vimeo.com'||h==='player.vimeo.com') {
       const id = u.pathname.split('/').filter(Boolean).pop();
       if (id && /^\d+$/.test(id)) return `https://player.vimeo.com/video/${id}?autoplay=1`;
     }
 
-    // Twitch
     if (h==='twitch.tv') {
       const parts = u.pathname.split('/').filter(Boolean);
       const parent = window.location.hostname||'localhost';
@@ -578,18 +1193,14 @@ function toEmbedUrl(url) {
       if (parts[0]) return `https://player.twitch.tv/?channel=${parts[0]}&parent=${parent}&autoplay=true`;
     }
 
-    // Dailymotion
     if (h==='dailymotion.com'||h==='dai.ly') {
       let id = '';
-      if (u.pathname.includes('/video/')) id=u.pathname.split('/video/')[1]?.split('_')[0];
-      else if (h==='dai.ly') id=u.pathname.slice(1);
+      if (u.pathname.includes('/video/')) id = u.pathname.split('/video/')[1]?.split('_')[0];
+      else if (h==='dai.ly') id = u.pathname.slice(1);
       if (id) return `https://www.dailymotion.com/embed/video/${id}?autoplay=1`;
     }
 
-    // Direct media file
     if (/\.(mp4|webm|ogg|ogv|mov|m4v|mkv)(\?.*)?$/i.test(u.pathname)) return '__html5__';
-
-    // Generic iframe fallback
     return url;
   } catch {
     return null;
@@ -598,28 +1209,28 @@ function toEmbedUrl(url) {
 
 function showSyncOverlay(ms=2000) {
   syncOverlay.classList.add('show');
-  setTimeout(()=>syncOverlay.classList.remove('show'), ms);
+  setTimeout(() => syncOverlay.classList.remove('show'), ms);
 }
 
 // ─── Admin Controls ───────────────────────────────────────────────
 function setVideo() {
   if (!amAdmin || !sock) return;
-  const url = document.getElementById('inp-video-url').value.trim();
+  const url = $('inp-video-url').value.trim();
   if (!url) { toast('Video linki daxil edin','err'); return; }
   try { new URL(url); } catch { toast('Düzgün URL daxil edin','err'); return; }
-  sock.emit('set_video', { videoUrl:url });
+  sock.emit('set_video', { videoUrl: url });
   applyVideo(url, null);
   toast('✅ Video yükləndi — izləyicilərə göndərildi!','ok');
 }
 
-document.getElementById('inp-video-url').addEventListener('keydown', e => { if(e.key==='Enter') setVideo(); });
+$('inp-video-url').addEventListener('keydown', e => { if(e.key==='Enter') setVideo(); });
 
 function toggleChat() {
   if (!amAdmin || !sock) return;
   chatOn = !chatOn;
-  sock.emit('toggle_chat', {enabled:chatOn});
+  sock.emit('toggle_chat', {enabled: chatOn});
   updateChatUI();
-  toast(chatOn ? '💬 Şərh açıldı':'⛔ Şərh bağlandı','inf');
+  toast(chatOn ? '💬 Şərh açıldı' : '⛔ Şərh bağlandı','inf');
 }
 
 function clearChat() {
@@ -630,91 +1241,111 @@ function clearChat() {
 }
 
 function updateChatUI() {
-  const banner = document.getElementById('chat-off-banner');
-  const sendBtn = document.getElementById('btn-send');
-  const txtInp  = document.getElementById('inp-msg');
-  const toggleBtn = document.getElementById('btn-chat-toggle');
-
   if (!chatOn) {
-    banner.classList.add('show');
-    if (!amAdmin) { sendBtn.disabled=true; txtInp.disabled=true; txtInp.placeholder='Şərh yazma bağlıdır...'; }
+    chatBanner.classList.add('show');
+    if (!amAdmin) {
+      sendBtn.disabled = true;
+      inpMsg.disabled = true;
+      inpMsg.placeholder = 'Şərh yazma bağlıdır...';
+    }
   } else {
-    banner.classList.remove('show');
-    sendBtn.disabled=false; txtInp.disabled=false; txtInp.placeholder='Şərh yazın...';
+    chatBanner.classList.remove('show');
+    sendBtn.disabled = false;
+    inpMsg.disabled = false;
+    inpMsg.placeholder = 'Şərh yazın...';
   }
-  if (toggleBtn) toggleBtn.textContent = chatOn ? '💬 Şərhi Bağla' : '💬 Şərhi Aç';
+  if (chatToggleBtn) chatToggleBtn.textContent = chatOn ? '💬 Şərhi Bağla' : '💬 Şərhi Aç';
 }
 
 // ─── Chat ─────────────────────────────────────────────────────────
 function sendMsg() {
   if (!sock) return;
-  const txt = document.getElementById('inp-msg').value.trim();
-  const name = document.getElementById('inp-name').value.trim() || 'İstifadəçi';
+  const txt = inpMsg.value.trim();
+  const name = inpName.value.trim() || 'İstifadəçi';
   if (!txt) return;
   if (!chatOn && !amAdmin) { toast('Şərh yazma bağlıdır','err'); return; }
-  sock.emit('send_message', {username:name, text:txt});
-  document.getElementById('inp-msg').value='';
-  document.getElementById('inp-msg').style.height='auto';
+  sock.emit('send_message', {username: name, text: txt});
+  inpMsg.value = '';
+  inpMsg.style.height = 'auto';
 }
 
-document.getElementById('inp-msg').addEventListener('keydown', e => {
-  if (e.key==='Enter' && !e.shiftKey) { e.preventDefault(); sendMsg(); }
-});
-document.getElementById('inp-msg').addEventListener('input', e => {
-  e.target.style.height='auto';
-  e.target.style.height = Math.min(e.target.scrollHeight,100)+'px';
+inpMsg.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMsg(); }
 });
 
+inpMsg.addEventListener('input', e => {
+  e.target.style.height = 'auto';
+  e.target.style.height = Math.min(e.target.scrollHeight, 90) + 'px';
+});
+
+// Optimized message rendering with DocumentFragment
 function renderMessages(list) {
-  msgs.innerHTML='';
-  if (!list||list.length===0) {
-    noMsg.style.display='block'; msgs.appendChild(noMsg); return;
+  // Skip if same data
+  const newCache = JSON.stringify(list);
+  if (newCache === _msgCache) return;
+  _msgCache = newCache;
+
+  const frag = document.createDocumentFragment();
+
+  if (!list || list.length === 0) {
+    noMsg.style.display = 'block';
+    msgsEl.innerHTML = '';
+    msgsEl.appendChild(noMsg);
+    return;
   }
-  noMsg.style.display='none';
+
+  noMsg.style.display = 'none';
+  msgsEl.innerHTML = '';
+
   list.forEach(m => {
     const el = document.createElement('div');
-    el.className='msg'+(m.isAdmin?' admin':'');
-    const t = new Date(m.timestamp).toLocaleTimeString('az-AZ',{hour:'2-digit',minute:'2-digit'});
-    el.innerHTML=`
-      <div class="msg-top">
-        <span class="msg-name${m.isAdmin?' admin':''}">${esc(m.username)}</span>
-        ${m.isAdmin?'<span class="msg-badge">ADMIN</span>':''}
-        <span class="msg-time">${t}</span>
-      </div>
-      <div class="msg-body">${esc(m.text)}</div>
-    `;
-    msgs.appendChild(el);
+    el.className = 'msg' + (m.isAdmin ? ' admin' : '');
+    const t = new Date(m.timestamp).toLocaleTimeString('az-AZ', {hour:'2-digit', minute:'2-digit'});
+    el.innerHTML = `<div class="msg-top"><span class="msg-name${m.isAdmin?' admin':''}">${esc(m.username)}</span>${m.isAdmin?'<span class="msg-badge">ADMIN</span>':''}<span class="msg-time">${t}</span></div><div class="msg-body">${esc(m.text)}</div>`;
+    frag.appendChild(el);
   });
-  msgs.scrollTop = msgs.scrollHeight;
+
+  msgsEl.appendChild(frag);
+
+  // Smooth scroll to bottom
+  requestAnimationFrame(() => {
+    msgsEl.scrollTop = msgsEl.scrollHeight;
+  });
 }
 
 function esc(s) {
-  const d=document.createElement('div'); d.textContent=s; return d.innerHTML;
-}
-
-function toggleSidebar() {
-  const cs = document.getElementById('chat-sidebar');
-  const btn = document.getElementById('btn-hide-chat');
-  sidebarOpen = !sidebarOpen;
-  cs.style.display = sidebarOpen?'flex':'none';
-  btn.textContent = sidebarOpen?'Gizlət':'Göstər';
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
 }
 
 // ─── Toast ────────────────────────────────────────────────────────
 function toast(msg, type='inf') {
-  const el=document.getElementById('toast');
-  el.textContent=msg; el.className='show '+type;
+  const el = $('toast');
+  el.textContent = msg;
+  el.className = 'show ' + type;
   clearTimeout(toastTmr);
-  toastTmr=setTimeout(()=>el.classList.remove('show'),3500);
+  toastTmr = setTimeout(() => el.classList.remove('show'), 3500);
 }
 
-// ─── Keep admin alive ─────────────────────────────────────────────
-setInterval(()=>{
-  if (amAdmin && sock && sock.connected && vhtml5.style.display==='none') {
-    // For iframe videos, send heartbeat to keep room alive
-    sock.emit('time_update',{currentTime:0});
+// ─── Admin keepalive ──────────────────────────────────────────────
+setInterval(() => {
+  if (amAdmin && sock && sock.connected && vhtml5.style.display === 'none') {
+    sock.emit('time_update', {currentTime: 0});
   }
 }, 10000);
+
+// ─── Resize handler: fix mobile viewport ──────────────────────────
+let resizeTmr = null;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTmr);
+  resizeTmr = setTimeout(() => {
+    // Fix 100vh on mobile browsers with toolbars
+    document.documentElement.style.setProperty('--vh', window.innerHeight * .01 + 'px');
+  }, 100);
+});
+// Run once on load
+document.documentElement.style.setProperty('--vh', window.innerHeight * .01 + 'px');
 </script>
 </body>
 </html>
